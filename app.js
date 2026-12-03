@@ -46,14 +46,23 @@ function makeOrbit(parent, cx, cy, rx, ry, rotation, start, phrase, mirrored) {
   const group = element('g', { transform: `translate(${cx} ${cy}) rotate(${rotation})` });
   parent.append(group);
   const id = `orbit-${++serial}`;
-  const path = element('path', { id, d: ellipsePath(rx, ry, mirrored ? Math.PI - start : start, mirrored), class: 'orbit-line' });
+  const startAngle = mirrored ? Math.PI - start : start;
+  const path = element('path', { id, d: ellipsePath(rx, ry, startAngle, mirrored), class: 'orbit-line' });
   group.append(path);
   const length = path.getTotalLength();
+  const textCurveId = mirrored ? `${id}-type` : id;
+  if (mirrored) {
+    // Keep the line's mirrored drawing direction, but read both phrases clockwise.
+    // A clockwise baseline puts the readable letterforms outside either ellipse.
+    const defs = element('defs');
+    defs.append(element('path', { id: textCurveId, d: ellipsePath(rx, ry, startAngle) }));
+    group.append(defs);
+  }
   const text = element('text', { class: 'orbit-type', dy: 0, 'dominant-baseline': 'alphabetic', 'font-size': SETTINGS.fontSize });
-  const textPath = element('textPath', { href: `#${id}`, startOffset: '3%' });
+  const textPath = element('textPath', { href: `#${textCurveId}`, startOffset: 0 });
   text.append(textPath);
   group.append(text);
-  // Alphabetic baseline lies directly on the same path as the outline.
+  // Both phrases begin at corresponding mirrored points; their baselines follow the outline.
   // Font size stays fixed; choosePhrase has already selected a complete phrase that fits.
   Array.from(phrase).forEach((character, i) => {
     const span = element('tspan');
