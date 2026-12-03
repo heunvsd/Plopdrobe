@@ -62,14 +62,29 @@ function makeOrbit(parent, cx, cy, rx, ry, rotation, start, phrase, mirrored) {
   const textPath = element('textPath', { href: `#${textCurveId}`, startOffset: 0 });
   text.append(textPath);
   group.append(text);
-  // Both phrases begin at corresponding mirrored points; their baselines follow the outline.
+  // Reflect the whole occupied arc, not only the first character's starting point.
   // Font size stays fixed; choosePhrase has already selected a complete phrase that fits.
-  Array.from(phrase).forEach((character, i) => {
+  Array.from(phrase).forEach(character => {
     const span = element('tspan');
     span.textContent = character;
-    span.style.animationDelay = `${120 + i / phrase.length * 1300}ms`;
     textPath.append(span);
   });
+  const textLength = text.getComputedTextLength();
+  if (mirrored) {
+    // The right phrase ends at the reflected left starting point. Both phrases
+    // still read clockwise outside the outline, occupying reflected arc segments.
+    const curveLength = group.querySelector('defs path').getTotalLength();
+    textPath.setAttribute('startOffset', Math.max(0, curveLength - textLength));
+  }
+  const spans = Array.from(textPath.children);
+  const delays = spans.map((_, i) => {
+    const count = mirrored ? i + 1 : i;
+    const advance = count ? text.getSubStringLength(0, count) : 0;
+    const distance = mirrored ? textLength - advance : advance;
+    return 120 + Math.max(0, distance) / textLength * 1300;
+  });
+  // Reveal the right phrase from its last letter so the drawing fronts mirror.
+  spans.forEach((span, i) => { span.style.animationDelay = `${delays[i]}ms`; });
   if (!reducedMotion.matches) path.animate([
     { strokeDasharray: `${length} ${length}`, strokeDashoffset: length },
     { strokeDasharray: `${length} ${length}`, strokeDashoffset: 0 }
