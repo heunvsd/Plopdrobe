@@ -49,6 +49,7 @@ nav, nav a, [role="menu"], [role="menuitem"], button, input, select, textarea, .
 #info-panel::backdrop { background: rgb(255 255 255 / .8); }
 #info-panel h2 { font: inherit; color: #555; margin: 0 0 20px; }
 #info-panel p { margin: 0; white-space: pre-line; }
+.site-header button[aria-disabled="true"] { cursor: default; }
 .panel-close { position: absolute; right: 14px; top: 10px; background: none; border: 0; color: #858585; font-size: 23px; cursor: pointer; }
 @media (max-width: 640px) {
   .site-header { top: 14px; left: 16px; right: 16px; grid-template-columns: 1fr 1fr; gap: 18px 12px; }
