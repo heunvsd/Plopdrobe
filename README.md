@@ -39,6 +39,8 @@ Node.js 18 이상 권장. 3D용 Three.js는 로컬 `vendor/`에서 불러옵니�
 - `assets/photos/shop/`의 MAIN을 목록과 장바구니 썸네일에 씁니다. `#product/plop-01`을 열 때마다 MAIN부터 시작해 2~11번 사진으로 이어집니다. 순서와 대체 텍스트는 `shop.js`의 `shopPhotos`에서 관리합니다.
 - 좌우 버튼, 방향키 또는 가로 스와이프로 넘깁니다. 첫 사진과 마지막 사진은 이어지고 작은 썸네일을 누르면 MAIN으로 돌아갑니다.
 - 사진은 가로 960px과 2400px 두 벌입니다. 작은 파일에는 `-small`을 붙입니다.
+- 4·7·8·9·10번은 피사체가 좌우 끝에 닿아 있어 넓은 화면에서 사진을 가로로 채웁니다. `shopPhotos`의 세 번째 값으로 각 사진의 세로 위치를 조절합니다.
+- 상품 설명은 `index.html`에서 수정합니다. Product Configuration을 펼치면 `assets/PRODUCTCONFIGURATION.svg` 도면과 Simulation 링크가 보입니다. 나무봉 길이는 한 세트에 1000, 1100, 1200 mm 중 하나를 선택하고, 장바구니는 길이별로 수량을 저장합니다.
 
 
 ## SIMULATION
@@ -61,5 +63,6 @@ SHOP에서 SIMULATION을 누르거나 `http://localhost:5173/#simulation`으로 
 상단 오른쪽 메뉴는 각각 `#instructions`, `#about`, `#cart`로 연결됩니다. 브라우저 뒤로 가기와 직접 주소 접속을 지원합니다.
 
 - Instructions는 Drape, Hang, Place를 첫 줄에 두고 Lay를 다음 줄 왼쪽에 둡니다. 화면 폭이 640px 이하면 한 열로 표시합니다. 세로 4:5 사진의 중심은 `index.html`의 `object-position`으로 맞춥니다. 하단에서 Simulation을 열거나 소리를 켜고 끌 수 있습니다.
-- About에는 `assets/photos/about.jpg`를 전체 폭으로 보여 주고 아래에 영문 소개 세 문단을 배치합니다.
+- About은 `assets/photos/about.jpg` 위에 흰 글자로 소개 세 문단을 표시합니다. 사진 명암은 `style.css`의 `.about-scene::before`에서 조절합니다.
+- About, Instructions, Shop, 상품 상세와 Cart의 회색 푸터는 표시 전용입니다. 로고와 메뉴는 연결되지 않으며 뉴스레터 입력과 구독은 비활성 상태입니다.
 - Cart: 상품 이미지, 수량 조절, 삭제, 검정 합계 바를 표시합니다. 이 브라우저의 같은 사이트 주소에서 장바구니를 로컬 저장하고 새로고침 후에도 복원합니다. 가격은 기존 임시값이며 결제는 아직 연결하지 않았습니다.

@@ -4,7 +4,7 @@ const path = require('node:path');
 const root = __dirname;
 const port = Number(process.env.PORT || 5173);
 const clients = new Set();
-const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.glb':'model/gltf-binary','.png':'image/png','.woff2':'font/woff2','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8'};
+const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.glb':'model/gltf-binary','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8'};
 const reload = '<script>new EventSource("/__reload").onmessage=()=>location.reload();</script>';
 const server = http.createServer((req,res) => {
   if (req.url === '/__reload') {

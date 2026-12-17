@@ -1,20 +1,21 @@
 // The first photo doubles as the catalog cover. Keep the detail views in shooting order.
+// A vertical focal point marks shots whose subject runs off a side of the frame.
 const shopPhotos = [
   ['MAIN', 'Plopstand with two crossed wooden poles, an open steel ring and a round base'],
   ['2', 'Side view of the stand holding a jacket, a cap, a bag and a scarf'],
   ['3', 'Front view with a black jacket on the left and a white cap on the right'],
-  ['4', 'Detail of the wooden poles and the open ring between a jacket and a bag'],
+  ['4', 'Detail of the wooden poles and the open ring between a jacket and a bag', '33%'],
   ['5', 'The two open curves of the steel ring around the central post'],
   ['6', 'A hand lifting a white scarf from the ring beside a black bag'],
-  ['7', 'A black bag handle slipping over the rounded tip of the ring'],
-  ['8', 'Overhead view of the shoulder bag and round steel base'],
-  ['9', 'A white scarf folded over the curved rail beside a wooden pole'],
-  ['10', 'View down the central post toward the circular base'],
+  ['7', 'A black bag handle slipping over the rounded tip of the ring', '30%'],
+  ['8', 'Overhead view of the shoulder bag and round steel base', '0%'],
+  ['9', 'A white scarf folded over the curved rail beside a wooden pole', '56%'],
+  ['10', 'View down the central post toward the circular base', '5%'],
   ['11', 'Two wooden poles passing through the open steel ring']
-].map(([file, alt]) => ({
+].map(([file, alt, focusY]) => ({
   src: `assets/photos/shop/${file}.jpg`,
   thumb: `assets/photos/shop/${file}-small.jpg`,
-  alt
+  alt, focusY
 }));
 const PRODUCTS = [{ id: 'plop-01', name: 'PLOPSTAND', price: 0, photos: shopPhotos, category: 'coat-stands', collection: 'plop' }];
 const shopView = document.querySelector('#shop-view');
@@ -23,6 +24,7 @@ const productGrid = document.querySelector('#product-grid');
 const detail = document.querySelector('#product-detail');
 const gallery = detail.querySelector('.detail-hero');
 const galleryImage = gallery.querySelector('#product-detail-image');
+const standardPhotoSizes = galleryImage.sizes;
 const galleryCover = gallery.querySelector('.gallery-thumb');
 const galleryCount = gallery.querySelector('#gallery-count');
 let photoIndex = 0;
@@ -32,6 +34,9 @@ function showPhoto(index) {
   const photos = PRODUCTS[0].photos;
   photoIndex = (index + photos.length) % photos.length;
   const photo = photos[photoIndex];
+  galleryImage.classList.toggle('edge-to-edge', !!photo.focusY);
+  galleryImage.style.objectPosition = photo.focusY ? `center ${photo.focusY}` : '';
+  galleryImage.sizes = photo.focusY ? '100vw' : standardPhotoSizes;
   galleryImage.alt = photo.alt;
   galleryImage.srcset = `${photo.thumb} 960w, ${photo.src} 2400w`;
   galleryImage.src = photo.src;
@@ -67,7 +72,9 @@ const cartStorageKey = 'plopdrobe-cart-v1';
 let activeCategory = 'all';
 let activeCollection = 'all';
 let lastRoute = null;
-let cartQuantity = readCartQuantity();
+const productSize = document.querySelector('#product-size');
+const poleLengths = Array.from(productSize.options, option => option.value);
+let cart = readCart();
 const priceLabel = price => `₩${price.toLocaleString('en-US')}`;
 function renderProducts() {
   productGrid.replaceChildren();
@@ -99,7 +106,7 @@ function routeShop() {
   const requestedPage = location.hash.slice(1);
   const page = Object.hasOwn(pageTitles, requestedPage) ? requestedPage : null;
   for (const view of document.querySelectorAll('[data-site-page]')) view.hidden = view.dataset.sitePage !== page;
-  document.querySelector('#site-footer').hidden = !page;
+  document.querySelector('#site-footer').hidden = !(page || isProduct || location.hash.startsWith('#shop/'));
   document.body.classList.toggle('page-open', !!page);
   document.querySelectorAll('[data-page]').forEach(button => {
     if (button.dataset.page === page) button.setAttribute('aria-current', 'page');
@@ -125,6 +132,7 @@ function routeShop() {
     const product = PRODUCTS[0];
     document.querySelector('#product-title').textContent = product.name;
     document.querySelector('#product-detail-price').textContent = priceLabel(product.price);
+    document.querySelector('.cart-feedback').textContent = '';
     showPhoto(0);
     window.scrollTo(0, 0);
   }
@@ -167,55 +175,98 @@ document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click'
 }));
 window.addEventListener('hashchange', routeShop);
 window.addEventListener('popstate', routeShop);
-function readCartQuantity() {
+function readCart() {
   try {
-    const stored = Number(localStorage.getItem(cartStorageKey));
-    return Number.isSafeInteger(stored) && stored >= 0 && stored <= 99 ? stored : 0;
-  } catch { return 0; }
+    const saved = JSON.parse(localStorage.getItem(cartStorageKey));
+    // Preserve old one-size quantities without assigning a length the customer never chose.
+    if (Number.isInteger(saved) && saved > 0 && saved <= 99) return { unselected: saved };
+    const items = {};
+    let remaining = 99;
+    for (const length of [...poleLengths, 'unselected']) {
+      const quantity = saved?.[length];
+      if (Number.isInteger(quantity) && quantity > 0 && quantity <= remaining) {
+        items[length] = quantity;
+        remaining -= quantity;
+      }
+    }
+    return items;
+  } catch { return {}; }
+}
+function cartCount() {
+  return Object.values(cart).reduce((total, quantity) => total + quantity, 0);
+}
+function createCartRow(length) {
+  const row = document.querySelector('#cart-row').content.firstElementChild.cloneNode(true);
+  const label = length === 'unselected' ? 'NOT SELECTED' : `${length} MM`;
+  row.dataset.length = length;
+  row.setAttribute('aria-label', `Plopstand, wooden pole length ${label}`);
+  row.querySelector('.cart-length').textContent = `WOODEN POLE LENGTH: ${label}`;
+  row.querySelector('.cart-unit-price').textContent = priceLabel(PRODUCTS[0].price);
+  row.querySelector('.cart-increase').addEventListener('click', () => setCartQuantity(length, cart[length] + 1));
+  row.querySelector('.cart-decrease').addEventListener('click', () => setCartQuantity(length, cart[length] - 1));
+  row.querySelector('.cart-remove').addEventListener('click', () => setCartQuantity(length, 0));
+  row.querySelector('input').addEventListener('change', event => {
+    const value = event.target.valueAsNumber;
+    setCartQuantity(length, Number.isFinite(value) ? Math.max(1, value) : cart[length]);
+  });
+  row.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    if (poleLengths.includes(length)) productSize.value = length;
+  }));
+  return row;
 }
 function renderCart() {
+  const count = cartCount();
   const product = PRODUCTS[0];
-  document.querySelector('#cart-count').textContent = cartQuantity;
-  document.querySelector('[data-page="cart"]').setAttribute('aria-label', `Cart, ${cartQuantity} ${cartQuantity === 1 ? 'item' : 'items'}`);
-  document.querySelector('#cart-empty').hidden = cartQuantity > 0;
-  document.querySelector('#cart-items').hidden = cartQuantity === 0;
-  document.querySelector('#cart-product-name').textContent = product.name;
-  document.querySelector('#cart-unit-price').textContent = priceLabel(product.price);
-  document.querySelector('#cart-quantity').value = Math.max(1, cartQuantity);
-  document.querySelector('#cart-increase').disabled = cartQuantity >= 99;
-  document.querySelector('#cart-line-total').textContent = priceLabel(product.price * cartQuantity);
-  document.querySelector('#cart-subtotal').textContent = priceLabel(product.price * cartQuantity);
+  document.querySelector('#cart-count').textContent = count;
+  document.querySelector('[data-page="cart"]').setAttribute('aria-label', `Cart, ${count} ${count === 1 ? 'item' : 'items'}`);
+  document.querySelector('#cart-empty').hidden = count > 0;
+  document.querySelector('#cart-items').hidden = count === 0;
+  const lines = document.querySelector('#cart-lines');
+  for (const row of [...lines.children]) {
+    if (!cart[row.dataset.length]) row.remove();
+  }
+  for (const [length, quantity] of Object.entries(cart)) {
+    let row = lines.querySelector(`[data-length="${length}"]`);
+    if (!row) {
+      row = createCartRow(length);
+      lines.append(row);
+    }
+    row.querySelector('input').value = quantity;
+    row.querySelector('.cart-increase').disabled = count >= 99;
+    row.querySelector('.cart-line-total').textContent = priceLabel(product.price * quantity);
+  }
+  document.querySelector('#cart-subtotal').textContent = priceLabel(product.price * count);
 }
-function setCartQuantity(quantity) {
-  cartQuantity = Math.min(99, Math.max(0, Math.trunc(quantity)));
-  try { localStorage.setItem(cartStorageKey, String(cartQuantity)); } catch {}
+function setCartQuantity(length, quantity) {
+  const limit = 99 - cartCount() + (cart[length] || 0);
+  if (quantity > 0) cart[length] = Math.min(limit, Math.trunc(quantity));
+  else delete cart[length];
+  try { localStorage.setItem(cartStorageKey, JSON.stringify(cart)); } catch {}
   renderCart();
-  document.querySelector('#cart-status').textContent = cartQuantity ? `${cartQuantity} ${cartQuantity === 1 ? 'ITEM' : 'ITEMS'}. SUBTOTAL ${priceLabel(PRODUCTS[0].price * cartQuantity)}.` : 'YOUR CART IS EMPTY.';
+  const count = cartCount();
+  document.querySelector('#cart-status').textContent = count ? `${count} ${count === 1 ? 'ITEM' : 'ITEMS'}. SUBTOTAL ${priceLabel(PRODUCTS[0].price * count)}.` : 'YOUR CART IS EMPTY.';
+  if (!quantity) document.querySelector(count ? '#cart-lines .cart-item-image' : '#cart-empty').focus({ preventScroll: true });
 }
+productSize.addEventListener('change', () => { document.querySelector('.cart-feedback').textContent = ''; });
 document.querySelectorAll('[data-add-cart]').forEach(button => button.addEventListener('click', () => {
-  if (cartQuantity >= 99) { document.querySelector('.cart-feedback').textContent = 'MAXIMUM QUANTITY REACHED'; return; }
-  setCartQuantity(cartQuantity + 1);
-  document.querySelector('.cart-feedback').textContent = 'ADDED TO CART';
+  if (cartCount() >= 99) { document.querySelector('.cart-feedback').textContent = 'MAXIMUM QUANTITY REACHED'; return; }
+  const length = productSize.value;
+  setCartQuantity(length, (cart[length] || 0) + 1);
+  document.querySelector('.cart-feedback').textContent = `ADDED TO CART · ${length} MM`;
 }));
-document.querySelector('#cart-increase').addEventListener('click', () => setCartQuantity(cartQuantity + 1));
-document.querySelector('#cart-decrease').addEventListener('click', () => {
-  setCartQuantity(cartQuantity - 1);
-  if (!cartQuantity) document.querySelector('#cart-empty').focus({ preventScroll: true });
-});
-document.querySelector('#cart-quantity').addEventListener('change', event => {
-  const value = event.target.valueAsNumber;
-  setCartQuantity(Number.isFinite(value) ? Math.max(1, value) : cartQuantity);
-});
-document.querySelector('#cart-remove').addEventListener('click', () => {
-  setCartQuantity(0);
-  document.querySelector('#cart-empty').focus({ preventScroll: true });
-});
 window.addEventListener('storage', event => {
-  if (event.key === cartStorageKey || event.key === null) { cartQuantity = readCartQuantity(); renderCart(); }
+  if (event.key === cartStorageKey || event.key === null) { cart = readCart(); renderCart(); }
 });
 renderCart();
 routeShop();
+// Keep the floating button clear of the diagram, the main purchase button and the footer.
+const visibleSections = new Set();
 const purchaseObserver = new IntersectionObserver(entries => {
-  document.body.classList.toggle('show-sticky-purchase', !entries[0].isIntersecting);
+  for (const entry of entries) {
+    if (entry.isIntersecting) visibleSections.add(entry.target);
+    else visibleSections.delete(entry.target);
+  }
+  document.body.classList.toggle('show-sticky-purchase', !visibleSections.size);
 });
-purchaseObserver.observe(document.querySelector('.detail-hero'));
+document.querySelectorAll('.detail-hero, .add-to-cart, .configuration img, #site-footer')
+  .forEach(section => purchaseObserver.observe(section));
