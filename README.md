@@ -35,15 +35,18 @@ SHOP: SIMULATION 링크와 가구 카테고리 필터. `shop.js`의 PRODUCTS에�
 
 ## SIMULATION
 
-SHOP을 누르면 전체 상품 화면이 먼저 열립니다. 상단 보조 메뉴의 ALL ITEMS도 같은 화면으로 돌아가며 카테고리 필터를 초기화합니다. 그 아래 SIMULATION 메뉴 또는 `http://localhost:5173/#simulation`으로 이동하면 GLB 4개를 자동으로 불러옵니다. 시작 버튼이나 모델 카드 없이 실제 모델 자체를 드래그합니다. 로컬 Three.js 라이브러리와 라이선스는 `vendor/`, 원본 GLB와 장착 좌표는 `assets/simulation/`에 있습니다.
+SHOP에서 SIMULATION을 누르거나 `http://localhost:5173/#simulation`으로 이동하세요. 받침대와 봉, 재킷, 가방은 `assets/simulation/`의 GLB 3개에서 불러오고 흰색 볼캡과 스카프는 `simulation-textiles.mjs`에서 만듭니다. Three.js 라이브러리와 라이선스는 `vendor/`에 있습니다.
 
 - 본체의 받침/중앙 기둥/링은 고정합니다. 원본 GLB 안의 Rod_Left와 Rod_Right를 각각 분리해 서로 다른 각도로 바닥에 눕혀 놓았습니다.
-- 봉·옷·모자는 처음부터 바닥에 놓이며, 바닥 그림자와 모델 그림자는 끕니다. 봉은 한 개씩 집어서 본체에 조립합니다. 외투와 모자는 가까운 빈 나무봉 어느 쪽에도 걸 수 있습니다. 가방은 봉과 무관하게 링에만 걸립니다. 포인터 또는 물건이 봉의 넓은 주변 범위에 들어오면 놓는 순간 연결합니다.
+- 바닥에 있는 봉을 하나씩 집어 본체에 조립합니다. 검정 가죽 재킷과 흰색 볼캡은 어느 쪽이든 비어 있는 봉에 걸 수 있습니다. 검정 가방과 흰색 스카프는 봉을 조립하기 전에도 각각 링의 오른쪽과 앞쪽에 걸 수 있습니다. 한쪽을 내려도 다른 쪽은 그대로 유지됩니다.
 - 장착 위치를 미리 보여 주는 원과 모델 잔상은 없습니다. 올바른 드롭에는 0.79초 lift-and-settle 및 작은 흔들림을 적용합니다.
-- 드래그 후 손을 떼는 정확한 화면 좌표와 좌우 대칭 좌표에 홈 화면과 같은 파란 원/타원과 Garamond 문구를 그립니다. 크기·기울기·문구는 무작위이며 22px 글자와 윤곽선에 닿는 베이스라인을 유지합니다. 이미 그린 원은 누적됩니다.
+- 드래그 후 손을 뗀 위치와 그 좌우 대칭 위치에 홈 화면과 같은 파란 원형 문구가 쌓입니다. 글꼴은 Financiere Italic, 크기는 22px입니다.
 - 잘못된 드롭과 포인터 취소는 드래그 시작 위치로 돌아갑니다. 장착된 물건은 제품에서 좌우로 충분히 떨어진 흰 여백에 내려놓아 분리할 수 있습니다. 각 봉을 빼기 전에는 그 봉에 걸린 물건만 먼저 내려놓습니다.
 - RESET은 모든 물건과 누적된 원형 문구를 초기화합니다. 화면을 떠나도 조립 상태와 원형 문구를 유지하며, 다시 들어오면 이어서 사용할 수 있습니다. Tab으로 나타나는 대체 조작 버튼도 지원합니다.
-- 메인 코드 `simulation.mjs`, 배치 규칙/모션 계산 `simulation-rules.mjs`. 고정된 천 주름 GLB의 위치·회전 애니메이션이며 실시간 천 물리 시뮬레이션은 아닙니다.
+- `open-leather-jacket.glb`는 검정 가죽 재킷 원본의 앞섶을 열고, 지퍼와 옷에 바닥에 펼친 모습과 봉에 걸린 모습을 담은 파일입니다. `OpenJacket`의 원점은 뒷목 안쪽입니다. `accessory-mounts.json`의 `assets.coat.hangerAngles`에서 봉별로 앞섶 방향과 기울기를 라디안 단위로 바꿀 수 있습니다.
+- 가방은 `assets/simulation/leather-shoulder-bag.glb`입니다. `BagStrap`의 `Raised strap` 값이 0이면 원래처럼 끈을 접은 상태이고, 1이면 링에 걸린 상태입니다. `accessory-mounts.json`의 `assets.bag.position`에서 끈이 닿는 위치를 조정합니다.
+- 가방 원본 모델 A0918B007과 가죽 텍스처 Arch49_leather_bump.jpg의 출처는 [CadNav](https://www.cadnav.com/)입니다. Plopdrobe 시뮬레이션용으로 가죽과 금속 재질을 나눠 적용하고 어깨끈 형태를 조정해 GLB로 변환했습니다.
+- `simulation-textiles.mjs`에서 챙과 여섯 패널로 볼캡을 만들고 스카프에 두 가지 형태를 지정합니다. `assets.scarf.position`은 링 위에서 천이 접히는 지점입니다. `simulation.mjs`는 재킷과 지퍼, 가방끈, 스카프의 두 형태를 드래그 후 이동에 맞춰 전환합니다. 배치 규칙과 이동 속도는 `simulation-rules.mjs`에서 조정합니다.
 
 ## Instructions / About / Cart
 

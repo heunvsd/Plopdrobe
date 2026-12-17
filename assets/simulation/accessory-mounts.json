@@ -4,48 +4,47 @@
   "animation_duration_seconds": 0.8666666666666667,
   "assets": {
     "coat": {
-      "file": "plopdrobe-coat.glb",
-      "root": "Coat",
-      "clip": "Plop_Coat",
-      "mount_node": "Coat_Mount",
+      "file": "open-leather-jacket.glb",
+      "root": "OpenJacket",
       "position": [
         -0.20764,
         1.169,
         0.119623
       ],
-      "quaternion": [
-        0.0,
-        0.13438671827316284,
-        0.0,
-        0.9909290075302124
-      ],
+      "quaternion": [0, 0, 0, 1],
+      "hangerAngles": {
+        "rodLeft": [1.47, -0.04],
+        "rodRight": [-0.98, 0.04]
+      },
       "motion": "lift-and-settle",
-      "contact_origin": "Local origin: fabric resting on left wooden tip"
+      "contact_origin": "Origin inside the back collar. The open fronts straddle the pole, facing the centre of the stand."
     },
     "hat": {
-      "file": "plopdrobe-hat.glb",
-      "root": "Hat",
-      "clip": "Plop_Hat",
-      "mount_node": "Hat_Mount",
       "position": [
         0.234502,
         1.199,
         -0.033672
       ],
       "quaternion": [
-        0.005781382322311401,
-        0.12957371771335602,
-        -0.14156056940555573,
-        0.981395959854126
+        0.11865,
+        0.6246,
+        -0.1242,
+        0.7618
       ],
       "motion": "lift-and-settle",
       "contact_origin": "Local origin: inside crown supported by right wooden tip"
     },
+    "scarf": {
+      "position": [-0.0375, 0.665, 0.1414],
+      "quaternion": [0, -0.12217, 0, 0.99251],
+      "motion": "lift-and-settle",
+      "contact_origin": "Centre of the fold on the front left steel arc"
+    },
     "bag": {
-      "file": "plopdrobe-bag.glb",
-      "root": "Bag",
-      "clip": "Plop_Bag",
-      "mount_node": "Bag_Mount",
+      "file": "leather-shoulder-bag.glb",
+      "root": "ShoulderBag",
+      "strap": "BagStrap",
+      "source": "CadNav (cadnav.com) · A0918B007 and Arch49_leather_bump.jpg",
       "position": [
         0.14826539026712243,
         0.671,
@@ -53,15 +52,15 @@
       ],
       "quaternion": [
         0.0,
-        -0.1397465616464615,
+        -0.20357,
         0.0,
-        0.9901873469352722
+        0.97906
       ],
       "motion": "lift-and-settle",
-      "contact_origin": "Local origin: inner top of handle resting on ring"
+      "contact_origin": "The top of the raised strap seats on the right steel arc"
     }
   },
   "stand_file": "plopdrobe-stand.glb",
   "composed_scene_file": "plopdrobe-styled-scene.glb",
-  "note": "Drape is modeled into the clothing; animation is rigid placement, not live cloth simulation"
+  "note": "Jacket hangerAngles are yaw and outward lean in radians. The cap and scarf are generated in simulation-textiles.mjs. The jacket, shoulder strap and scarf blend between resting and hanging shapes."
 }

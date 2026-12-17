@@ -1,8 +1,12 @@
+const supports = {
+  rodLeft: ['body'], rodRight: ['body'],
+  coat: ['rodLeft', 'rodRight'], hat: ['rodLeft', 'rodRight'],
+  bag: ['ring'], scarf: ['ring']
+};
+
 /** Placement rules shared by pointer and keyboard input. Distances are CSS pixels. */
 export function selectMount(key, candidates, radius = Infinity) {
-  const allowed = key === 'coat' || key === 'hat'
-    ? ['rodLeft', 'rodRight']
-    : key === 'bag' ? ['ring'] : key === 'rodLeft' || key === 'rodRight' ? ['body'] : [];
+  const allowed = supports[key] ?? [];
   return candidates
     .filter(candidate => allowed.includes(candidate.key) && candidate.available !== false && candidate.distance <= radius)
     .sort((a, b) => a.distance - b.distance)[0] || null;
