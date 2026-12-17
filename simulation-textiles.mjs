@@ -55,64 +55,112 @@ function clothGrid(cols, rows, shape, repeatX, repeatY) {
 export function makeCap() {
   const cap = new THREE.Group();
   const fabric = cotton();
-  const binding = new THREE.MeshStandardMaterial({ color: 0xd5d4d1, roughness: .85, envMapIntensity: .35 });
+  const binding = new THREE.MeshStandardMaterial({ color: 0xaaa9a6, roughness: .9, envMapIntensity: .32 });
+  const lerp = THREE.MathUtils.lerp;
+  const falloff = (distance, width) => Math.exp(-((distance / width) ** 2));
+
+  // Keep the inside of the crown on the pole tip. The soft panels tuck in
+  // around that point while the weight of the stiff visor tips the cap forward.
   function part(name, geometry, material = fabric) {
+    const hung = new THREE.BufferGeometry();
+    const p = geometry.attributes.position.clone();
+    hung.setIndex(geometry.index);
+    hung.setAttribute('position', p);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const side = (1 - smooth(z, .035, .086)) * (1 - smooth(-y, .045, .085));
+      const pull = smooth(Math.hypot(x, z), .008, .085) * (1 - smooth(-y, .014, .09));
+      const fold = falloff(y + .047 + .19 * z, .011);
+      const pinch = falloff(x + .02 + .16 * z, .013) * smooth(z, .02, .075) * pull;
+      p.setXYZ(i,
+        x * (1 - side * (.049 + .042 * fold)),
+        y - .032 * pull,
+        z * (1 - .10 * pull) - .004 * pinch
+      );
+    }
+    // Tilt about the tip, leaving clearance for the round end of the rod.
+    hung.rotateX(.26).rotateY(-.546).rotateZ(.115).translate(0, .007, 0);
+    hung.computeVertexNormals();
+    geometry.rotateX(-.068).rotateY(.29); // Set the brim and rear hem level at rest.
+    geometry.morphAttributes.position = [p];
+    geometry.morphAttributes.normal = [hung.attributes.normal];
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = name;
     cap.add(mesh);
-    return mesh;
   }
 
-  // Six softly shaped panels, a shallow notch for the strap, and a slightly
-  // fuller front. The inside top of the crown sits on the wooden rod tip.
+  // A low six-panel crown with a fuller forehead and a raised centre over
+  // the curved peak. The bottom edge is also the visor's attachment curve.
   function crown(u, v) {
     const a = (u - .5) * TAU, t = v * PI / 2;
-    const front = cos(a), r = sin(t);
-    const seam = Math.exp(-76 * sin(3 * a) ** 2);
-    const opening = front < 0 ? sqrt(Math.max(0, 1 - (sin(a) / .48) ** 2)) : 0;
-    const wrinkle = (.0013 * sin(12 * a + 3 * v) + .0009 * sin(19 * a - 5 * v)) * smooth(v, .38, .95);
-    const radius = r * (1 - .014 * seam + .014 * sin(6 * a) ** 2);
-    const x = (.09 + wrinkle) * radius * sin(a);
-    const y = .006 - .115 * (1 - cos(t)) - .001 * r * seam + .038 * opening * v ** 5;
-    const z = (.105 + .006 * front + wrinkle) * radius * front;
-    return [x, y, z, .5 - .15 * seam * r - .18 * v ** 4];
+    const front = cos(a), side = sin(a), r = sin(t);
+    const opening = front < 0 ? sqrt(Math.max(0, 1 - (side / .46) ** 2)) : 0;
+    const seam = Math.exp(-110 * sin(3 * a) ** 2);
+    const gather = sin(PI * v) * (.008 * sin(8 * a + 4 * v) + .006 * cos(13 * a - 5 * v));
+    const crease = falloff(v - .724 - .089 * sin(4 * a), .074);
+    const tuck = falloff(v - .85 + .042 * sin(6 * a), .043) * side ** 2;
+    const dart = falloff(abs(a) - .56 - .23 * v, .09) * smooth(v, .4, .82);
+    const radius = r * (1 + .079 * sin(PI * v) + gather - .005 * seam
+      - .037 * crease * side ** 2 - .014 * tuck - .017 * dart);
+    const x = .093 * radius * side;
+    const y = .004 - .099 * (1 - cos(t)) + .014 * Math.max(0, front) ** 2 * v ** 2
+      + .041 * opening * v ** 5 + .002 * r * sin(5 * a) * sin(PI * v);
+    const z = (.101 + .007 * front) * radius * front + .006 * Math.max(0, front) * sin(PI * v);
+    const shade = .417 - .135 * seam * r - .118 * v ** 6 - .045 * crease - .02 * tuck - .03 * dart;
+    return [x, y, z, shade];
   }
-  part('Cotton panels', clothGrid(240, 32, crown, 24, 7));
-  const button = part('Covered button', new THREE.SphereGeometry(.006, 18, 10), binding);
-  button.position.y = .007;
-  button.scale.y = .56;
-  const eyelet = new THREE.TorusGeometry(.0024, .0007, 6, 14);
-  const vent = new THREE.CircleGeometry(.002, 14);
-  const dark = new THREE.MeshStandardMaterial({ color: 0x686866, side: THREE.DoubleSide });
+  part('Cotton panels', clothGrid(192, 40, crown, 24, 7));
+  part('Covered button', new THREE.SphereGeometry(.006, 16, 8).scale(1, .5, 1).translate(0, .005, 0), binding);
+
+  const dark = new THREE.MeshStandardMaterial({ color: 0x656460, side: THREE.DoubleSide });
+  const at = (u, v) => new THREE.Vector3(...crown(u, v));
   for (let i = 0; i < 6; i++) {
-    const [x, y, z] = crown((i + .5) / 6, .37);
-    const rim = part('Embroidered eyelet', eyelet, binding);
-    rim.position.set(x, y, z);
-    rim.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(x, y + .103, z * .78).normalize());
-    rim.translateZ(.0004);
-    const hole = part('Vent', vent, dark);
-    hole.position.copy(rim.position);
-    hole.quaternion.copy(rim.quaternion);
+    const u = (i + .5) / 6, v = .415;
+    const center = at(u, v);
+    const normal = at(u, v + .001).sub(center).cross(at(u + .001, v).sub(center)).normalize();
+    center.addScaledVector(normal, .0004);
+    const frame = new THREE.Matrix4().makeRotationFromQuaternion(
+      new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal)
+    ).setPosition(center);
+    part('Embroidered eyelet', new THREE.TorusGeometry(.0025, .0008, 6, 14).applyMatrix4(frame), binding);
+    part('Vent', new THREE.CircleGeometry(.0019, 14).applyMatrix4(frame), dark);
   }
 
-  // A bent, layered bill with a bound outside edge and parallel topstitching.
-  function bill(u, v) {
-    const a = PI * (u - .5), side = sin(a);
-    const [bx, by, bz] = crown(.5 + Math.asin(.91 * side) / TAU, 1);
-    const x = THREE.MathUtils.lerp(bx, side * .091, v);
-    const y = by + .001 - v * (.009 + .017 * side ** 2) - .009 * v ** 2;
-    const z = THREE.MathUtils.lerp(bz, .074 + .118 * cos(a), v);
-    const stitch = v > .63 && cos(v * TAU * 12) > .97 ? .085 : 0;
-    return [x, y, z, .39 - .2 * (1 - smooth(v, 0, .33)) - stitch];
+  function piping(name, points, radius) {
+    const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+    part(name, new THREE.TubeGeometry(curve, points.length - 1, radius, 8), binding);
   }
-  part('Curved visor', clothGrid(64, 60, bill, 9, 4));
-  const edge = Array.from({ length: 65 }, (_, i) => new THREE.Vector3(...bill(i / 64, 1)));
-  part('Visor piping', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge), 72, .0019, 8, false), binding);
-  const band = Array.from({ length: 121 }, (_, i) => new THREE.Vector3(...crown(i / 120, 1)));
-  part('Hem', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(band), 140, .0015, 6, true), binding);
-  part('Adjustable strap', new THREE.BoxGeometry(.092, .018, .003), binding).position.set(0, -.098, -.088);
-  const buckle = new THREE.MeshStandardMaterial({color: 0xb5afa3, metalness: .87, roughness: .29});
-  part('Strap slider', new THREE.BoxGeometry(.018, .021, .004), buckle).position.set(.019, -.098, -.09);
+  // The bill is nearly parallel at the temples, with a wide rounded nose
+  // and a pronounced arch across its width.
+  function bill(u, v) {
+    const s = 2 * u - 1, theta = s * PI / 2;
+    const [bx, by, bz] = crown(.5 + s * 1.07 / TAU, 1);
+    const x = lerp(bx, .082 * sin(theta), v);
+    const z = lerp(bz, .096 + .082 * cos(theta), v);
+    const y = by - .275 * (z - bz) - 3.85 * (x * x - bx * bx);
+    const stitch = v >= .54 && cos(v * TAU * 12) > .98 ? .072 : 0;
+    return [x, y, z, .42 - .24 * (1 - smooth(v, 0, .37)) - stitch];
+  }
+  const thickness = .0035;
+  part('Curved visor', clothGrid(64, 48, bill, 9, 4));
+  part('Visor underside', clothGrid(64, 8, (u, v) => {
+    const [x, y, z] = bill(u, v);
+    return [x, y - thickness, z, .23];
+  }, 9, 4));
+  const edge = [
+    ...Array.from({ length: 16 }, (_, i) => bill(0, i / 16)),
+    ...Array.from({ length: 65 }, (_, i) => bill(i / 64, 1)),
+    ...Array.from({ length: 16 }, (_, i) => bill(1, (15 - i) / 16))
+  ];
+  piping('Bound visor edge', edge.map(([x, y, z]) => [x, y - thickness / 2, z]), .00195);
+  piping('Hem', Array.from({ length: 193 }, (_, i) => crown(i / 192, 1)), .0015);
+
+  part('Adjustable strap', clothGrid(32, 4, (u, v) => {
+    const s = u * 2 - 1;
+    return [.046 * s, -.095 + v * .017, -.094 + .012 * s * s, .32];
+  }, 4, 1));
+  const buckle = new THREE.MeshStandardMaterial({ color: 0xb5afa3, metalness: .87, roughness: .29 });
+  part('Strap slider', new THREE.BoxGeometry(.015, .019, .004).rotateY(-.23).translate(.02, -.0865, -.094), buckle);
   return cap;
 }
 
