@@ -233,13 +233,7 @@ async function createSimulation() {
   function resize() {
     const rect = host.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const previousWidth = width, previousHeight = height;
     width = rect.width; height = rect.height;
-    for (const group of ink.querySelectorAll('.orbit-pair > g')) {
-      const value = group.getAttribute('transform');
-      const [, x, y] = value.match(/translate\(([-\d.]+) ([-\d.]+)\)/);
-      group.setAttribute('transform', value.replace(/translate\([^)]+\)/, `translate(${+x * width / previousWidth} ${+y * height / previousHeight})`));
-    }
     const wasCompact = compact; compact = width < 700;
     const aspect = width / height;
     const viewHeight = compact ? Math.max(2.65, 2.05 / aspect) : Math.max(2.12, 3.25 / aspect);
@@ -334,7 +328,7 @@ async function createSimulation() {
       insideCanvas: point.x > 4 && point.y > 4 && point.x < width - 4 && point.y < height - 4 };
   }
   function leaveInk(point) {
-    if (window.drawPlopInk?.(ink, point.x, point.y, inkCount)) inkCount++;
+    if (window.drawPlopInk?.(ink, point.x, point.y, inkCount) != null) inkCount++;
   }
   function animate(item, pose, attached, plop = true, mountKey = item.mountKey) {
     const start = snapshot(item.object);

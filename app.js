@@ -1,5 +1,5 @@
-/* Edit these values to change the rhythm of the landing page. */
-const SETTINGS = { color: '#0018a3', maxCoverage: 0.68, drawDuration: 1500, fontSize: 22 };
+/* Home and Simulation share one type size and drawing rhythm. */
+const SETTINGS = { maxCoverage: 0.68, drawDuration: 1500, fontSize: 12 };
 const stage = document.querySelector('#stage');
 const svg = document.querySelector('#drawing');
 const status = document.querySelector('#status');
@@ -20,17 +20,15 @@ function measureCopy() {
   }).sort((a, b) => a.width - b.width);
   probe.remove();
 }
-function choosePhrase(length) {
-  const eligible = measuredCopy.filter(item => item.width <= length * SETTINGS.maxCoverage);
+function choosePhrase(length, room) {
+  const limit = Math.min(length * SETTINGS.maxCoverage, room);
+  const eligible = measuredCopy.filter(item => item.width <= limit);
   if (!eligible.length) return null;
   const balanced = eligible.filter(item => item.width >= length * .32);
   const pool = balanced.length ? balanced : eligible;
   const fresh = pool.filter(item => !recentPhrases.includes(item.phrase));
   const choices = fresh.length ? fresh : pool;
-  const choice = choices[Math.floor(Math.random() * choices.length)];
-  recentPhrases.push(choice.phrase);
-  if (recentPhrases.length > 10) recentPhrases.shift();
-  return choice.phrase;
+  return choices[Math.floor(Math.random() * choices.length)];
 }
 function element(tag, attrs = {}) {
   const el = document.createElementNS(NS, tag);
@@ -42,6 +40,131 @@ function ellipsePath(rx, ry, start, reverse = false) {
   const sweep = reverse ? 0 : 1;
   return `M ${x} ${y} A ${rx} ${ry} 0 1 ${sweep} ${-x} ${-y} A ${rx} ${ry} 0 1 ${sweep} ${x} ${y}`;
 }
+// Fold both sets of letter bounds onto the left half of a per-surface grid.
+// The baselines mirror one another, but individual italic flourishes do not.
+const layouts = new WeakMap();
+const orbits = new WeakMap();
+const cell = 4;
+function createLayout(surface, width, height) {
+  const cols = Math.ceil(width / 2 / cell);
+  const occupied = new Uint8Array(cols * Math.ceil(height / cell));
+  const edge = SETTINGS.fontSize + cell;
+  const pad = SETTINGS.fontSize * .75;
+  const top = surface === svg ? document.querySelector('.site-header').getBoundingClientRect().bottom : 0;
+  const bottom = surface === svg ? height : height - document.querySelector('.simulation-footer').offsetHeight - 18;
+  function clearBox(x, y, right, bottom) {
+    const leftCol = Math.floor(x / cell), rightCol = Math.floor(right / cell);
+    for (let row = Math.floor(y / cell); row <= Math.floor(bottom / cell); row++) {
+      for (let col = leftCol; col <= rightCol; col++) {
+        if (occupied[row * cols + col]) return false;
+      }
+    }
+    return true;
+  }
+  return {
+    width, height,
+    free(x, y) {
+      return x >= edge && x <= width / 2 - edge && y >= top + edge && y <= bottom - edge &&
+        clearBox(x - pad, y - pad, x + pad, y + pad);
+    },
+    // Verify the rendered glyphs before committing either side, including
+    // letters that are still fading in. A rejected trial leaves no trace.
+    reserve(parent) {
+      const bounds = surface.getBoundingClientRect(), boxes = [];
+      for (const [side, group] of Array.from(parent.children).entries()) {
+        for (const span of group.querySelectorAll('tspan')) {
+          if (!span.textContent.trim()) continue;
+          const r = span.getBoundingClientRect();
+          const x = (side ? bounds.right - r.right : r.left - bounds.left) - 1;
+          const y = r.top - bounds.top - 1;
+          const right = x + r.width + 2, end = y + r.height + 2;
+          if (x < 0 || right >= width / 2 || y < top || end >= bottom || !clearBox(x, y, right, end)) return false;
+          boxes.push([x, y, right, end]);
+        }
+      }
+      for (const [x, y, right, end] of boxes) {
+        for (let i = Math.floor(y / cell); i <= Math.floor(end / cell); i++) {
+          occupied.fill(1, i * cols + Math.floor(x / cell), i * cols + Math.floor(right / cell) + 1);
+        }
+      }
+      return true;
+    }
+  };
+}
+
+// Sample in drawing order. Starting just after a blocked point keeps a clear
+// arc that crosses the ellipse's seam intact. Lines can still cross freely.
+function fitLabel(layout, orbit) {
+  const { rx, ry, rotation, start } = orbit;
+  const cx = orbit.x * layout.width, cy = orbit.y * layout.height;
+  const angle = rotation * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle);
+  const n = Math.ceil(2 * Math.PI * Math.max(rx, ry) / cell);
+  const points = [];
+  let blocked = -1;
+  for (let i = 0; i < n; i++) {
+    const a = start + i * 2 * Math.PI / n;
+    const u = rx * Math.cos(a), v = ry * Math.sin(a);
+    const x = cx + u * cos - v * sin, y = cy + u * sin + v * cos;
+    const free = layout.free(x, y);
+    if (!free) blocked = i;
+    points.push({ x, y, a, free });
+  }
+  let length = 0, from = 0, best = 0, room = 0, run = 0;
+  for (let i = 0; i < n; i++) {
+    const p = points[(blocked + 1 + i) % n], prev = points[(blocked + i + n) % n];
+    const distance = Math.hypot(p.x - prev.x, p.y - prev.y);
+    length += distance;
+    if (!p.free || !prev.free || i === 0) { from = i; run = 0; }
+    else run += distance;
+    if (run > room) { room = run; best = from; }
+  }
+  const label = orbit.label || choosePhrase(length, room - 2 * cell);
+  if (!label || label.width + 2 * cell > room) return null;
+  const first = (blocked + 1 + best) % n;
+  const offset = blocked < 0 ? 0 : (room - label.width) / 2;
+  orbit.label = label;
+  let distance = 0;
+  for (let i = 0; i < n; i++) {
+    const p = points[(first + i) % n], next = points[(first + i + 1) % n];
+    if (distance >= offset) return p.a;
+    distance += Math.hypot(next.x - p.x, next.y - p.y);
+  }
+  return null;
+}
+
+function layoutFor(surface) {
+  const { width, height } = surface.getBoundingClientRect();
+  if (!width || !height) return null;
+  const previous = layouts.get(surface);
+  if (surface.childElementCount && previous?.width === width && previous.height === height) return previous;
+  const layout = createLayout(surface, width, height);
+  layouts.set(surface, layout);
+  // Reflow in creation order. Existing strokes and letter animations stay intact.
+  for (const parent of surface.children) {
+    const orbit = orbits.get(parent);
+    const start = orbit.label ? fitLabel(layout, orbit) : null;
+    const labels = parent.querySelectorAll('text');
+    for (const text of labels) text.style.removeProperty('visibility');
+    for (const [side, group] of Array.from(parent.children).entries()) {
+      const x = (side ? 1 - orbit.x : orbit.x) * width;
+      group.setAttribute('transform', `translate(${x} ${orbit.y * height}) rotate(${side ? -orbit.rotation : orbit.rotation})`);
+      if (start === null) continue;
+      const a = side ? Math.PI - start : start;
+      group.querySelector('.orbit-line').setAttribute('d', ellipsePath(orbit.rx, orbit.ry, a, side));
+      if (side) {
+        const curve = group.querySelector('defs path');
+        curve.setAttribute('d', ellipsePath(orbit.rx, orbit.ry, a));
+        const offset = curve.getTotalLength() - labels[side].getComputedTextLength();
+        labels[side].querySelector('textPath').setAttribute('startOffset', Math.max(0, offset));
+      }
+    }
+    if (start === null || !layout.reserve(parent)) {
+      for (const text of labels) text.style.visibility = 'hidden';
+    }
+  }
+  return layout;
+}
+
 function makeOrbit(parent, cx, cy, rx, ry, rotation, start, phrase, mirrored) {
   const group = element('g', { transform: `translate(${cx} ${cy}) rotate(${rotation})` });
   parent.append(group);
@@ -50,6 +173,11 @@ function makeOrbit(parent, cx, cy, rx, ry, rotation, start, phrase, mirrored) {
   const path = element('path', { id, d: ellipsePath(rx, ry, startAngle, mirrored), class: 'orbit-line' });
   group.append(path);
   const length = path.getTotalLength();
+  if (!reducedMotion.matches) path.animate([
+    { strokeDasharray: `${length} ${length}`, strokeDashoffset: length },
+    { strokeDasharray: `${length} ${length}`, strokeDashoffset: 0 }
+  ], { duration: SETTINGS.drawDuration, easing: 'cubic-bezier(.25,.1,.25,1)', fill: 'both' });
+  if (!phrase) return;
   const textCurveId = mirrored ? `${id}-type` : id;
   if (mirrored) {
     // Keep the line's mirrored drawing direction, but read both phrases clockwise.
@@ -58,7 +186,7 @@ function makeOrbit(parent, cx, cy, rx, ry, rotation, start, phrase, mirrored) {
     defs.append(element('path', { id: textCurveId, d: ellipsePath(rx, ry, startAngle) }));
     group.append(defs);
   }
-  const text = element('text', { class: 'orbit-type', dy: 0, 'dominant-baseline': 'alphabetic', 'font-size': SETTINGS.fontSize });
+  const text = element('text', { class: 'orbit-type', dy: 0, 'dominant-baseline': 'alphabetic' });
   const textPath = element('textPath', { href: `#${textCurveId}`, startOffset: 0 });
   text.append(textPath);
   group.append(text);
@@ -85,56 +213,57 @@ function makeOrbit(parent, cx, cy, rx, ry, rotation, start, phrase, mirrored) {
   });
   // Reveal the right phrase from its last letter so the drawing fronts mirror.
   spans.forEach((span, i) => { span.style.animationDelay = `${delays[i]}ms`; });
-  if (!reducedMotion.matches) path.animate([
-    { strokeDasharray: `${length} ${length}`, strokeDashoffset: length },
-    { strokeDasharray: `${length} ${length}`, strokeDashoffset: 0 }
-  ], { duration: SETTINGS.drawDuration, easing: 'cubic-bezier(.25,.1,.25,1)', fill: 'both' });
 }
 // One drawing engine for home clicks and simulation releases.
 function drawMirroredInk(surface, x, y, count, exactPosition = false) {
   if (!ready) return null;
-  const { width, height } = surface.getBoundingClientRect();
-  if (!width || !height) return null;
+  const layout = layoutFor(surface);
+  if (!layout) return null;
+  const { width, height } = layout;
   const scale = Math.min(width / 1100, height / 800, 1.2);
   const sizes = [42, 62, 88, 120, 165, 215];
-  const size = exactPosition ? sizes[Math.floor(Math.random() * sizes.length)] : sizes[count % sizes.length];
-  const base = Math.max(38, size * Math.max(.65, scale) * (.9 + Math.random() * .2));
   const shapes = [[1, 1], [1.6, .65], [.65, 1.5], [1.3, .85], [.85, 1.3], [1.8, .65]];
-  const shape = shapes[Math.floor(Math.random() * shapes.length)];
-  let rx = base * shape[0], ry = base * shape[1];
-  const rotation = (Math.random() - .5) * 100;
-  const start = -Math.PI / 2 + Math.random() * Math.PI;
-  const probe = element('path', { d: ellipsePath(rx, ry, start), visibility: 'hidden' });
-  surface.append(probe);
-  let length = probe.getTotalLength();
-  // Even the smallest circle must hold the shortest complete supplied phrase.
-  const minimum = measuredCopy[0].width / SETTINGS.maxCoverage;
-  if (length < minimum) {
-    const factor = minimum / length * 1.01;
-    rx *= factor; ry *= factor;
-    probe.setAttribute('d', ellipsePath(rx, ry, start));
-    length = probe.getTotalLength();
+  const firstSize = exactPosition ? Math.floor(Math.random() * sizes.length) : count;
+  // Try a different ellipse if the current one cannot fit even the shortest phrase.
+  const attempts = sizes.length * 3;
+  for (let attempt = 0; attempt <= attempts; attempt++) {
+    const size = sizes[(firstSize + attempt) % sizes.length];
+    const base = Math.max(38, size * Math.max(.65, scale) * (.9 + Math.random() * .2));
+    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+    const rx = base * shape[0], ry = base * shape[1];
+    const rotation = (Math.random() - .5) * 100;
+    const anchor = Math.min(x, width - x);
+    const left = exactPosition ? anchor : Math.min(anchor, Math.max(0, width / 2 - rx * .7));
+    const orbit = { x: left / width, y: y / height, rx, ry, rotation, start: (Math.random() - .5) * Math.PI };
+    // In a saturated area keep the drawing and its sound, leaving the arc bare.
+    const start = attempt === attempts ? orbit.start : fitLabel(layout, orbit);
+    if (start === null) continue;
+    const phrase = orbit.label?.phrase || '';
+    const parent = element('g', { class: 'orbit-pair', 'data-copy': phrase, 'font-size': SETTINGS.fontSize });
+    surface.append(parent);
+    makeOrbit(parent, left, y, rx, ry, rotation, start, phrase, false);
+    makeOrbit(parent, width - left, y, rx, ry, -rotation, start, phrase, true);
+    if (phrase && !layout.reserve(parent)) {
+      parent.remove();
+      continue;
+    }
+    orbits.set(parent, orbit);
+    if (phrase) {
+      recentPhrases.push(phrase);
+      if (recentPhrases.length > 10) recentPhrases.shift();
+    }
+    return phrase;
   }
-  const phrase = choosePhrase(length);
-  probe.remove();
-  if (!phrase) return null;
-  // Simulation art is centered on the exact release point and its reflected point.
-  let left = Math.min(x, width - x);
-  if (!exactPosition) left = Math.min(left, width / 2 - rx * .7);
-  const parent = element('g', { class: 'orbit-pair', 'data-copy': phrase });
-  surface.append(parent);
-  makeOrbit(parent, left, y, rx, ry, rotation, start, phrase, false);
-  makeOrbit(parent, width - left, y, rx, ry, -rotation, start, phrase, true);
-  return phrase;
+  return null;
 }
 window.drawPlopInk = (surface, x, y, count = 0) => drawMirroredInk(surface, x, y, count, true);
 function draw(x, y) {
   const phrase = drawMirroredInk(svg, x, y, pairCount);
-  if (!phrase) return;
+  if (phrase === null) return;
   window.playPlopTone?.();
   pairCount++;
   document.body.classList.add('has-drawing');
-  status.textContent = phrase.replaceAll(' ·', '') + ' — ' + pairCount;
+  status.textContent = (phrase.replaceAll(' ·', '') || 'Mirrored circles') + ' — ' + pairCount;
 }
 stage.addEventListener('click', e => {
   const rect = stage.getBoundingClientRect();
@@ -156,20 +285,11 @@ function clear() {
   stage.focus({ preventScroll: true });
 }
 
-// Resize existing art symmetrically without re-running its animations.
-let previousWidth = stage.clientWidth, previousHeight = stage.clientHeight;
-new ResizeObserver(() => {
-  const width = stage.clientWidth, height = stage.clientHeight;
-  if (!width || !height) return;
-  for (const parent of svg.children) {
-    for (const group of parent.children) {
-      const value = group.getAttribute('transform');
-      const [, x, y] = value.match(/translate\(([-\d.]+) ([-\d.]+)\)/);
-      group.setAttribute('transform', value.replace(/translate\([^)]+\)/, `translate(${+x * width / previousWidth} ${+y * height / previousHeight})`));
-    }
-  }
-  previousWidth = width; previousHeight = height;
-}).observe(stage);
+const inkObserver = new ResizeObserver(entries => {
+  for (const { target } of entries) layoutFor(target);
+});
+inkObserver.observe(svg);
+inkObserver.observe(document.querySelector('#simulation-ink'));
 function enableDrawing() { measureCopy(); ready = true; }
 document.fonts.load(`italic ${SETTINGS.fontSize}px "Financiere"`).then(enableDrawing, enableDrawing);
 
