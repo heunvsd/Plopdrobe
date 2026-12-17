@@ -52,6 +52,22 @@ function createLayout(surface, width, height) {
   const pad = SETTINGS.fontSize * .75;
   const top = surface === svg ? document.querySelector('.site-header').getBoundingClientRect().bottom : 0;
   const bottom = surface === svg ? height : height - document.querySelector('.simulation-footer').offsetHeight - 18;
+  function occupy(x, y, right, end) {
+    const first = Math.max(0, Math.floor(x / cell));
+    const last = Math.min(cols, Math.floor(right / cell) + 1);
+    for (let row = Math.max(0, Math.floor(y / cell)); row <= Math.floor(end / cell); row++) {
+      occupied.fill(1, row * cols + first, row * cols + last);
+    }
+  }
+  // Strokes can run behind the navigation. Keep mirrored lettering clear of its controls.
+  if (surface !== svg) {
+    const bounds = surface.getBoundingClientRect();
+    for (const control of document.querySelectorAll('.site-header nav, .site-header .logo, .shop-bar button')) {
+      const rect = control.getBoundingClientRect();
+      const left = Math.min(rect.left - bounds.left, bounds.right - rect.right);
+      occupy(left - cell, rect.top - bounds.top - cell, left + rect.width + cell, rect.bottom - bounds.top + cell);
+    }
+  }
   function clearBox(x, y, right, bottom) {
     const leftCol = Math.floor(x / cell), rightCol = Math.floor(right / cell);
     for (let row = Math.floor(y / cell); row <= Math.floor(bottom / cell); row++) {
@@ -82,11 +98,7 @@ function createLayout(surface, width, height) {
           boxes.push([x, y, right, end]);
         }
       }
-      for (const [x, y, right, end] of boxes) {
-        for (let i = Math.floor(y / cell); i <= Math.floor(end / cell); i++) {
-          occupied.fill(1, i * cols + Math.floor(x / cell), i * cols + Math.floor(right / cell) + 1);
-        }
-      }
+      for (const box of boxes) occupy(...box);
       return true;
     }
   };

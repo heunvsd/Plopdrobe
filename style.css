@@ -199,9 +199,12 @@ body.product-open #shop-view { min-height: 0; }
 
 /* Simulation: real objects in a white, open stage; no cards or startup overlay. */
 body.simulation-open { overflow: hidden; }
-body.simulation-open #shop-view { min-height: 0; }
-body.simulation-open .shop-bar { background: #fff; }
-#simulation-view { position: relative; height: calc(100svh - var(--page-header) - 64px); min-height: 320px; width: 100%; overflow: hidden; background: #fff; color: #858585; font: 400 11px/1.5 var(--font-ui); letter-spacing: -.01em; text-transform: uppercase; }
+body.simulation-open .site-header::before { content: none; }
+body.simulation-open #shop-view { position: fixed; inset: 0 0 auto; z-index: 4; min-height: 0; pointer-events: none; }
+body.simulation-open .shop-bar { background: transparent; }
+body.simulation-open .site-header nav { pointer-events: none; }
+body.simulation-open :is(.site-header, .shop-bar) button { pointer-events: auto; text-shadow: 0 0 3px #fff; }
+#simulation-view { position: fixed; inset: 0; height: 100dvh; overflow: hidden; background: #fff; color: #858585; font: 400 11px/1.5 var(--font-ui); letter-spacing: -.01em; text-transform: uppercase; }
 #simulation-canvas { position: absolute; inset: 0; touch-action: none; }
 #simulation-canvas canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
 #simulation-ink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; text-transform: none; }
@@ -213,7 +216,6 @@ body.simulation-open .shop-bar { background: #fff; }
 .simulation-keyboard:focus-within { clip-path: none; width: auto; height: auto; bottom: 58px; left: 18px; display: flex; flex-wrap: wrap; gap: 12px; background: white; padding: 10px; }
 .simulation-keyboard button { background: transparent; border: 1px solid #ddd; color: #777; font: inherit; padding: 6px; }
 @media (max-width: 640px) {
-  #simulation-view { min-height: 260px; }
   .simulation-footer { bottom: 14px; left: 16px; right: 16px; font-size: 10px; gap: 12px; }
 }
 
