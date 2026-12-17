@@ -269,8 +269,8 @@ body.simulation-open :is(.site-header, .shop-bar) button { pointer-events: auto;
   grid-template-columns: 12.5vw min(43.25vw, 760px);
   padding-block: 44px 85px;
   color: white;
-  letter-spacing: .18em;
-  text-transform: none;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
 }
 .about-intro .information-copy { text-align: justify; hyphens: auto; }
 
@@ -304,23 +304,24 @@ body.simulation-open :is(.site-header, .shop-bar) button { pointer-events: auto;
   background: #ccc;
   color: #111;
   font: 400 11px/17px var(--font-ui);
-  letter-spacing: .18em;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
 }
 .footer-wordmark { position: relative; width: 78px; aspect-ratio: 3.5; overflow: hidden; }
 .footer-wordmark img { position: absolute; width: 104.5%; left: -2.2%; top: -54.5%; filter: grayscale(1) contrast(1.6); mix-blend-mode: multiply; }
 .footer-column { display: grid; padding-right: 8px; }
 .footer-newsletter { margin-right: 12px; min-width: 0; }
 .footer-newsletter h2, .footer-newsletter p { margin: 0; font: inherit; }
-.footer-newsletter :is(input, button) { font: inherit; letter-spacing: inherit; text-transform: none; opacity: 1; }
+.footer-newsletter :is(input, button) { font: inherit; letter-spacing: inherit; text-transform: uppercase; opacity: 1; }
 .footer-newsletter label[for] { display: block; margin: 18px 0 4px; }
 #newsletter-email { display: block; width: 100%; height: 22px; padding: 1px 5px; background: transparent; border: 1px solid #b6b6b6; border-radius: 0; }
-#newsletter-email::placeholder { color: #757575; opacity: 1; }
+#newsletter-email::placeholder { color: #757575; opacity: 1; text-transform: uppercase; }
 .newsletter-consent { display: flex; align-items: center; gap: 8px; margin: 6px 0 7px 2px; color: #868686; }
 .newsletter-consent input { appearance: none; flex: none; width: 14px; height: 14px; margin: 0; border-radius: 50%; border: 1px solid currentColor; color: inherit; }
 .footer-newsletter button { display: block; color: #868686; background: none; border: 0; padding: 0; }
 @media (max-width: 1000px) {
   .about-intro { grid-template-columns: 16.667vw minmax(0, 62vw); }
-  .site-footer { grid-template-columns: 1.35fr 3fr 1.15fr 1.25fr 1fr; letter-spacing: .11em; }
+  .site-footer { grid-template-columns: 1.35fr 3fr 1.15fr 1.25fr 1fr; }
 }
 @media (max-width: 800px) {
   .site-footer { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 10px; padding: 21px 16px 26px; }
@@ -335,12 +336,12 @@ body.simulation-open :is(.site-header, .shop-bar) button { pointer-events: auto;
   .instruction-simulation { margin-bottom: 60px; }
   .about-scene { min-height: max(490px, 68svh); }
   .about-scene::before { background: linear-gradient(rgb(0 0 0 / .68) 0%, rgb(0 0 0 / .59) 62%, rgb(0 0 0 / .32)); }
-  .about-intro { padding: 28px 16px 130px; line-height: 18px; letter-spacing: .12em; }
+  .about-intro { padding: 28px 16px 130px; line-height: 18px; }
   .about-intro .information-copy { text-align: left; }
   .cart-content { padding-top: 30px; }
   .cart-item { grid-template-columns: 38% minmax(0, 1fr); gap: 12px; }
   .cart-line-total { grid-column: 2; text-align: left; }
-  .site-footer { grid-template-columns: auto auto auto; justify-content: space-between; letter-spacing: .095em; }
+  .site-footer { grid-template-columns: auto auto auto; justify-content: space-between; }
   .footer-newsletter, .footer-wordmark { grid-column: 1 / -1; }
   #newsletter-email { height: 29px; }
 }
