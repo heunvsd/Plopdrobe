@@ -65,16 +65,21 @@
     <output id="simulation-state" class="sr-only" aria-live="polite"></output>
   </main>
   <main id="product-detail" class="ui-text" hidden aria-labelledby="product-title">
-    <section class="detail-hero" aria-label="Product image">
-      <img id="product-detail-image" src="assets/image-71.png" alt="PLOPSTAND coat stand">
-      <div class="gallery-controls"><button class="gallery-thumb" aria-label="Image 1" aria-pressed="true"><img src="assets/image-71.png" alt=""></button><span>1 / 1</span><button disabled aria-label="Previous image">‹</button><button disabled aria-label="Next image">›</button></div>
+    <section class="detail-hero" aria-label="Plopstand photos" aria-roledescription="carousel">
+      <img id="product-detail-image" sizes="min(100vw, 105vh)" draggable="false" alt="Plopstand coat stand">
+      <div class="gallery-controls">
+        <button type="button" class="gallery-thumb" aria-label="Show first image" aria-pressed="true"><img src="assets/photos/shop/MAIN-small.jpg" alt="" loading="lazy"></button>
+        <span id="gallery-count" aria-live="polite" aria-atomic="true"></span>
+        <button type="button" id="gallery-prev" aria-label="Previous image" aria-controls="product-detail-image">‹</button>
+        <button type="button" id="gallery-next" aria-label="Next image" aria-controls="product-detail-image">›</button>
+      </div>
     </section>
     <section class="detail-information">
       <div class="detail-main-copy">
         <h1 id="product-title">PLOPSTAND</h1>
         <p id="product-detail-price" class="detail-price">₩0</p>
         <p class="detail-color">COLOR: <strong>NATURAL / SILVER</strong></p>
-        <button class="finish-swatch" aria-label="Natural and silver finish" aria-pressed="true"><img src="assets/image-71.png" alt=""></button>
+        <button class="finish-swatch" aria-label="Natural and silver finish" aria-pressed="true"><img src="assets/photos/shop/MAIN-small.jpg" alt="" loading="lazy"></button>
         <label class="size-label" for="product-size">SIZE: <strong>ONE SIZE</strong></label>
         <select id="product-size"><option>ONE SIZE</option></select>
         <details class="detail-accordion size-guide"><summary>SIZE GUIDE</summary><p>FINAL DIMENSIONS TO BE CONFIRMED.</p></details>
@@ -99,7 +104,7 @@
       <div class="related-heading"><h2 id="related-title">SHOP THE LOOK</h2><p>EXPLORE THE OBJECTS OF EVERYDAY LIFE</p></div>
       <div class="related-grid" aria-label="Future products"><div class="related-placeholder" aria-label="Product placeholder"></div><div class="related-placeholder" aria-label="Product placeholder"></div></div>
     </section>
-    <div class="sticky-purchase"><img src="assets/image-71.png" alt=""><div>PLOPSTAND<br><strong>₩0</strong></div><button type="button" data-add-cart aria-label="Add to cart"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8h14v12H5z M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button></div>
+    <div class="sticky-purchase"><img src="assets/photos/shop/MAIN-small.jpg" alt="" loading="lazy"><div>PLOPSTAND<br><strong>₩0</strong></div><button type="button" data-add-cart aria-label="Add to cart"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8h14v12H5z M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button></div>
   </main>
   <main id="instructions-view" class="site-page ui-text" data-site-page="instructions" hidden aria-labelledby="instructions-title">
     <section class="information-intro instructions-intro">
@@ -112,37 +117,41 @@
       <li>
         <h2>01 / Drape</h2>
         <figure>
-          <div class="image-placeholder step-image">
-            <img src="assets/photos/drape.jpg" alt="A white garment draped over the wooden pole of the Plopdrobe stand" loading="lazy" style="object-position: 45% 50%;">
-          </div>
+          <img class="step-image" src="assets/photos/drape.jpg"
+               srcset="assets/photos/drape-small.jpg 960w, assets/photos/drape.jpg 2400w"
+               sizes="(max-width: 640px) 188vw, 63vw" loading="lazy"
+               alt="A black knit draped over the tip of a wooden pole">
           <figcaption>Drape your coat over a wooden pole without a hanger. Let the fabric fall around the point of contact, following its own weight and folds. The shape will vary with the material, length and way you place it.</figcaption>
         </figure>
       </li>
       <li>
         <h2>02 / Hang</h2>
         <figure>
-          <div class="image-placeholder step-image">
-            <img src="assets/photos/hang.jpg" alt="A black bag hanging from the open metal ring of the Plopdrobe stand" loading="lazy" style="object-position: 15% 50%;">
-          </div>
+          <img class="step-image" src="assets/photos/hang.jpg"
+               srcset="assets/photos/hang-small.jpg 960w, assets/photos/hang.jpg 2400w"
+               sizes="(max-width: 640px) 188vw, 63vw" loading="lazy" style="object-position: 12% 50%"
+               alt="A black shoulder bag hanging from the open steel ring">
           <figcaption>Guide your bag handle through the opening in the metal ring and rest it on the curve. The open end allows you to hang and retrieve your bag directly, keeping it close at hand between outings.</figcaption>
         </figure>
       </li>
       <li>
         <h2>03 / Place</h2>
         <figure>
-          <div class="image-placeholder step-image">
-            <img src="assets/photos/place.jpg" alt="A white hat resting on the tip of a wooden pole" loading="lazy" style="object-position: 62% 50%;">
-          </div>
+          <img class="step-image" src="assets/photos/place.jpg"
+               srcset="assets/photos/place-small.jpg 960w, assets/photos/place.jpg 2400w"
+               sizes="(max-width: 640px) 188vw, 63vw" loading="lazy" style="object-position: 47% 50%"
+               alt="A white cap resting on the end of a wooden pole">
           <figcaption>Place your hat on the other wooden pole, allowing its crown to rest over the tip. Together with the clothes and belongings around it, its outline becomes another part of the scene.</figcaption>
         </figure>
       </li>
       <li>
         <h2>04 / Lay</h2>
         <figure>
-          <div class="image-placeholder step-image">
-            <img src="assets/photos/lay.jpg" alt="A white scarf draped over the metal ring of the Plopdrobe stand" loading="lazy" style="object-position: 35% 50%;">
-          </div>
-          <figcaption>Drape your scarf over the metal ring and let both ends fall naturally. The soft folds follow the curve, adding a new line and texture to the object. Keep it within reach until you wear it again.</figcaption>
+          <img class="step-image" src="assets/photos/lay.jpg"
+               srcset="assets/photos/lay-small.jpg 960w, assets/photos/lay.jpg 2400w"
+               sizes="(max-width: 640px) 188vw, 63vw" loading="lazy" style="object-position: 28% 50%"
+               alt="A white scarf folded over the curve of the steel ring">
+          <figcaption>Lay your scarf over the metal ring and let both ends fall naturally. Slide the fabric along the curve to adjust the length on either side.</figcaption>
         </figure>
       </li>
     </ol>
@@ -154,13 +163,16 @@
   </main>
   <main id="about-view" class="site-page ui-text" data-site-page="about" hidden aria-labelledby="about-title">
     <section class="about-scene">
-      <div class="image-placeholder about-backdrop">
-        <img src="assets/photos/about.jpg" alt="A hand placing a white garment on the Plopdrobe stand beside a hanging black bag">
-      </div>
+      <img class="about-backdrop" src="assets/photos/about.jpg"
+           srcset="assets/photos/about-small.jpg 960w, assets/photos/about.jpg 2400w"
+           sizes="100vw" width="2400" height="1600" loading="lazy"
+           alt="A hand lifts a white scarf from Plopstand’s steel ring beside a black shoulder bag">
       <div class="information-intro about-intro">
         <h1 id="about-title">About</h1>
         <div class="information-copy">
-          <p>Plopdrobe is a lifestyle brand shaped by the everyday habit of putting things down. A coat draped over a chair, a bag beside the bed, belongings kept within reach—these familiar scenes are the starting point of our design. We create objects that give these gestures a place. Angled lines and open curves invite you to drape, hang and place your things with ease. As clothes and belongings are added, their folds, textures and overlapping shapes become part of the object, creating a composition that changes through daily use. Named after the brief sound of something landing, Plopdrobe finds its rhythm in these small, repeated actions. Sculptural when empty and personal when in use, each object holds a scene of everyday life.</p>
+          <p>The jacket on the back of a chair is often the one we’ll wear again tomorrow. Plopdrobe designs furniture for the time between taking something off and reaching for it again.</p>
+          <p>Our name comes from the soft plop of something landing. We watch where a bag comes to rest, how a sleeve folds over a chair and which things we keep close to the door. These familiar gestures guide the shape of each piece.</p>
+          <p>On Plopstand, two wooden poles cross inside an open steel ring. A coat follows the angle of one pole. A scarf slips over the curve of the ring. As you come and go, the things you leave there redraw the outline of the stand.</p>
         </div>
       </div>
     </section>
@@ -171,7 +183,7 @@
       <p id="cart-empty" tabindex="-1">Your Cart is empty</p>
       <div id="cart-items" hidden>
         <article class="cart-item" aria-label="PLOPSTAND coat stand in your cart">
-          <a class="cart-item-image" href="#product/plop-01"><img src="assets/image-71.png" alt="PLOPSTAND coat stand" width="1672" height="2219"></a>
+          <a class="cart-item-image" href="#product/plop-01"><img src="assets/photos/shop/MAIN-small.jpg" alt="PLOPSTAND coat stand" width="960" height="640" loading="lazy"></a>
           <div class="cart-item-copy">
             <h2><a href="#product/plop-01" id="cart-product-name">PLOPSTAND</a></h2>
             <p>NATURAL / SILVER</p>

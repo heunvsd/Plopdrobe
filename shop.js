@@ -1,9 +1,67 @@
-// Temporary catalog data. Replace name and price here when finalized.
-const PRODUCTS = [{ id: 'plop-01', name: 'PLOPSTAND', price: 0, image: 'assets/image-71.png', category: 'coat-stands', collection: 'plop', alt: 'PLOPSTAND coat stand with crossed wooden poles, a circular metal rail, and a round base' }];
+// The first photo doubles as the catalog cover. Keep the detail views in shooting order.
+const shopPhotos = [
+  ['MAIN', 'Plopstand with two crossed wooden poles, an open steel ring and a round base'],
+  ['2', 'Side view of the stand holding a jacket, a cap, a bag and a scarf'],
+  ['3', 'Front view with a black jacket on the left and a white cap on the right'],
+  ['4', 'Detail of the wooden poles and the open ring between a jacket and a bag'],
+  ['5', 'The two open curves of the steel ring around the central post'],
+  ['6', 'A hand lifting a white scarf from the ring beside a black bag'],
+  ['7', 'A black bag handle slipping over the rounded tip of the ring'],
+  ['8', 'Overhead view of the shoulder bag and round steel base'],
+  ['9', 'A white scarf folded over the curved rail beside a wooden pole'],
+  ['10', 'View down the central post toward the circular base'],
+  ['11', 'Two wooden poles passing through the open steel ring']
+].map(([file, alt]) => ({
+  src: `assets/photos/shop/${file}.jpg`,
+  thumb: `assets/photos/shop/${file}-small.jpg`,
+  alt
+}));
+const PRODUCTS = [{ id: 'plop-01', name: 'PLOPSTAND', price: 0, photos: shopPhotos, category: 'coat-stands', collection: 'plop' }];
 const shopView = document.querySelector('#shop-view');
 const shopOpenButton = document.querySelector('[data-shop-open]');
 const productGrid = document.querySelector('#product-grid');
 const detail = document.querySelector('#product-detail');
+const gallery = detail.querySelector('.detail-hero');
+const galleryImage = gallery.querySelector('#product-detail-image');
+const galleryCover = gallery.querySelector('.gallery-thumb');
+const galleryCount = gallery.querySelector('#gallery-count');
+let photoIndex = 0;
+let swipeStart = null;
+
+function showPhoto(index) {
+  const photos = PRODUCTS[0].photos;
+  photoIndex = (index + photos.length) % photos.length;
+  const photo = photos[photoIndex];
+  galleryImage.alt = photo.alt;
+  galleryImage.srcset = `${photo.thumb} 960w, ${photo.src} 2400w`;
+  galleryImage.src = photo.src;
+  galleryCount.textContent = `${photoIndex + 1} / ${photos.length}`;
+  galleryCover.setAttribute('aria-pressed', String(photoIndex === 0));
+}
+galleryCover.addEventListener('click', () => showPhoto(0));
+gallery.querySelector('#gallery-prev').addEventListener('click', () => showPhoto(photoIndex - 1));
+gallery.querySelector('#gallery-next').addEventListener('click', () => showPhoto(photoIndex + 1));
+document.addEventListener('keydown', event => {
+  if (detail.hidden || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+      event.target.closest('select, input, textarea, [contenteditable]')) return;
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  showPhoto(photoIndex + (event.key === 'ArrowLeft' ? -1 : 1));
+});
+gallery.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
+  swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  gallery.setPointerCapture(event.pointerId);
+});
+gallery.addEventListener('pointerup', event => {
+  if (swipeStart?.id !== event.pointerId) return;
+  const dx = event.clientX - swipeStart.x;
+  const dy = event.clientY - swipeStart.y;
+  swipeStart = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) showPhoto(photoIndex + (dx < 0 ? 1 : -1));
+});
+gallery.addEventListener('lostpointercapture', () => { swipeStart = null; });
+
 const pageTitles = { instructions: 'Instructions', about: 'About', cart: 'Cart' };
 const cartStorageKey = 'plopdrobe-cart-v1';
 let activeCategory = 'all';
@@ -17,7 +75,9 @@ function renderProducts() {
   for (const product of products) {
     const card = document.createElement('button');
     card.className = 'product-card'; card.type = 'button';
-    const img = document.createElement('img'); img.src = product.image; img.alt = product.alt; img.width = 1672; img.height = 2219;
+    const img = document.createElement('img');
+    img.src = product.photos[0].thumb;
+    img.alt = product.photos[0].alt;
     const name = document.createElement('h3'); name.textContent = product.name;
     const price = document.createElement('p'); price.textContent = priceLabel(product.price);
     card.append(img, name, price);
@@ -65,6 +125,7 @@ function routeShop() {
     const product = PRODUCTS[0];
     document.querySelector('#product-title').textContent = product.name;
     document.querySelector('#product-detail-price').textContent = priceLabel(product.price);
+    showPhoto(0);
     window.scrollTo(0, 0);
   }
   window.dispatchEvent(new CustomEvent('plopdrobe:route', { detail: location.hash }));

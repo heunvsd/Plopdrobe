@@ -27,8 +27,6 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Plo
 .orbit-type tspan { opacity: 0; animation: appear .24s both; }
 @keyframes appear { to { opacity: 1; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-@media (max-width: 600px) {
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; transition-duration: .001ms !important; }
 }
@@ -58,8 +56,13 @@ nav, nav a, [role="menu"], [role="menuitem"], button, input, select, textarea, .
   .site-header nav { grid-row: 2; gap: 12px; }
   .site-header button { font-size: 12px; }
 }
+@media (max-width: 440px) {
+  .site-header { left: 9px; right: 9px; column-gap: 0; }
+  .site-header nav { gap: clamp(3px, calc(10vw - 29px), 12px); }
+  .site-header button { font-size: clamp(10px, 2.75vw, 12px); }
+}
 
-/* Source Sans Pro is always uppercase; Garamond orbit copy keeps its supplied case. */
+/* Keep the navigation uppercase and preserve the original case of the orbit copy. */
 nav, nav a, [role="menu"], [role="menuitem"], button, input, select, textarea, .menu, .ui-text, #info-panel {
   text-transform: uppercase;
 }
@@ -125,13 +128,16 @@ body.shop-open .site-header::before, body.page-open .site-header::before { conte
 /* Product detail: full-width gallery, left specifications, right order column. */
 body.product-open #shop-view { min-height: 0; }
 #product-detail { width: 100%; max-height: none; margin: 0; padding: 0 0 70px; color: var(--charcoal); font: 400 11px/17px var(--font-ui); letter-spacing: -.01em; background: #fff; }
-.detail-hero { position: relative; height: 70vh; min-height: 380px; background: #f1f1f1; display: flex; align-items: center; justify-content: center; }
-#product-detail-image { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
-.gallery-controls { position: absolute; right: 24px; bottom: 18px; display: flex; gap: 8px; align-items: center; color: #777; font-size: 10px; }
-.gallery-controls button { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #999; color: white; font-size: 19px; }
-.gallery-controls button:disabled { opacity: .5; }
-.gallery-controls .gallery-thumb { border: 1px solid #666; border-radius: 2px; padding: 2px; width: 34px; height: 34px; background: white; }
-.gallery-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.detail-hero { position: relative; height: 70vh; min-height: 380px; background: #fff; touch-action: pan-y pinch-zoom; user-select: none; }
+#product-detail-image { display: block; width: 100%; height: 100%; object-fit: contain; }
+.gallery-controls { position: absolute; right: 24px; bottom: 18px; display: flex; gap: 8px; align-items: center; color: var(--charcoal); }
+#gallery-count { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
+.gallery-controls button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: #eee; color: inherit; font: 20px/1 sans-serif; cursor: pointer; }
+.gallery-controls button:hover { background: #ddd; }
+.gallery-controls button:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+.gallery-controls .gallery-thumb { border: 1px solid #ddd; border-radius: 2px; background: white; }
+.gallery-thumb[aria-pressed="true"] { border-color: var(--charcoal); }
+.gallery-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .detail-information { width: 100%; margin: 0; padding: 40px 96px 96px; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 128px; align-items: start; }
 .detail-main-copy { width: 100%; max-width: 620px; }
 #product-title { font: 400 11px/1.4 var(--font-ui); margin: 0; }
@@ -171,7 +177,10 @@ body.product-open #shop-view { min-height: 0; }
   .detail-information { padding: 40px 32px 64px; gap: 48px; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
-  .detail-hero { height: 57svh; min-height: 300px; }
+  .detail-hero { height: auto; min-height: 0; }
+  #product-detail-image { height: auto; aspect-ratio: 3 / 2; }
+  .gallery-controls { position: static; justify-content: flex-end; padding: 10px 16px 0; }
+  .gallery-controls button { width: 42px; height: 42px; }
   .detail-information { width: 100%; margin: 0; padding: 28px 18px 40px; grid-template-columns: 1fr; gap: 35px; }
   .detail-purchase { position: static; }
   #product-size { width: 100%; }
@@ -213,26 +222,20 @@ body.simulation-open .shop-bar { background: #fff; }
 .information-intro { display: grid; grid-template-columns: calc(100vw / 7) minmax(0, 1fr); padding: 0 9px; align-items: start; }
 .information-intro h1 { margin: 0 0 17px; }
 .instructions-intro { padding-top: 45px; margin-bottom: 225px; }
-.instruction-steps { list-style: none; margin: 0; padding: 0 9px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 45px 9px; align-items: start; }
+.instruction-steps { list-style: none; margin: 0; padding: 0 9px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 45px 9px; align-items: start; }
 .instruction-steps h2 { margin: 0 0 6px; }
 .instruction-steps figure { margin: 0; }
 .instruction-steps figcaption { margin-top: 6px; }
-.image-placeholder { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid #d9d9d9; background: #ededed; color: #b5b5b5; }
-.image-placeholder svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.image-placeholder path { fill: none; stroke: currentColor; stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.image-placeholder img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.step-image, .about-backdrop:has(img) { border: 0; background: #fff; }
-.about-scene:has(.about-backdrop img) { display: flex; flex-direction: column; padding-bottom: 0; }
-.about-scene:has(.about-backdrop img) .about-intro { order: 1; }
-.about-backdrop:has(img) { order: 2; position: relative; inset: auto; z-index: 0; height: auto; aspect-ratio: 3 / 2; margin-top: 45px; }
+/* Keep the full landscape photos available while framing each detail at 4:5. */
+.step-image { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .instruction-simulation { margin: 45px 9px 80px; max-width: 620px; }
 .instruction-simulation h2 { margin: 0 0 6px; font-weight: 700; }
 .instruction-simulation h2 a { text-decoration: underline; text-underline-offset: 3px; }
 .instruction-simulation #sound-toggle { margin-top: 24px; font-size: 11px; line-height: 17px; }
-.about-scene { position: relative; isolation: isolate; min-height: max(480px, calc(100svh - var(--page-header) - var(--info-footer-height))); padding: 45px 0 80px; }
-.about-backdrop { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; aspect-ratio: auto; border: 0; background: #707070; color: #a9a9a9; }
-.about-intro { color: var(--ink); }
-.about-intro .information-copy { max-width: 850px; }
+.about-backdrop { display: block; width: 100%; height: auto; }
+.about-intro { grid-template-columns: 1fr 3fr 2fr; padding-block: 45px 90px; font-size: 11px; line-height: 1.6; letter-spacing: .12em; text-transform: none; }
+.about-intro .information-copy { max-width: 68ch; }
+.about-intro p + p { margin-top: .8em; }
 
 /* Cart: item rows above the charcoal subtotal strip. */
 .cart-content { min-height: calc(100svh - var(--page-header) - var(--info-footer-height) - 29px); padding: 45px 9px 70px; }
@@ -260,16 +263,13 @@ body.simulation-open .shop-bar { background: #fff; }
 .footer-wordmark img { position: absolute; width: 104.5%; left: -2.2%; top: -54.5%; mix-blend-mode: multiply; }
 .footer-brand p { margin: 16px 0 0; }
 .site-footer nav { display: flex; flex-direction: column; align-items: flex-start; padding-top: 32px; }
-@media (max-width: 900px) {
-  .instruction-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 640px) {
   :root { --page-header: 97px; }
   .information-intro { grid-template-columns: 1fr; }
   .instructions-intro { padding-top: 30px; margin-bottom: 80px; }
   .instruction-steps { grid-template-columns: 1fr; gap: 45px; }
   .instruction-simulation { margin-bottom: 60px; }
-  .about-scene { padding-top: 30px; min-height: max(480px, calc(100svh - var(--page-header) - var(--info-footer-height))); }
+  .about-intro { padding: 26px 16px 60px; font-size: 12px; letter-spacing: .07em; }
   .cart-content { padding-top: 30px; }
   .cart-item { grid-template-columns: 38% minmax(0, 1fr); gap: 12px; }
   .cart-line-total { grid-column: 2; text-align: left; }
