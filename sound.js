@@ -6,11 +6,12 @@
   try { enabled = localStorage.getItem('plopdrobe-sound') !== 'off'; } catch {}
   const toggle = document.querySelector('#sound-toggle');
   function updateToggle() {
+    if (!toggle) return;
     toggle.textContent = enabled ? 'SOUND ON' : 'SOUND OFF';
     toggle.setAttribute('aria-pressed', String(enabled));
   }
   updateToggle();
-  toggle.addEventListener('click', () => {
+  toggle?.addEventListener('click', () => {
     enabled = !enabled;
     try { localStorage.setItem('plopdrobe-sound', enabled ? 'on' : 'off'); } catch {}
     if (master && context) master.gain.setTargetAtTime(enabled ? .3 : 0, context.currentTime, .015);
