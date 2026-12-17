@@ -171,7 +171,7 @@ new ResizeObserver(() => {
   previousWidth = width; previousHeight = height;
 }).observe(stage);
 function enableDrawing() { measureCopy(); ready = true; }
-document.fonts.load(`${SETTINGS.fontSize}px "Plop Garamond"`).then(enableDrawing, enableDrawing);
+document.fonts.load(`italic ${SETTINGS.fontSize}px "Financiere"`).then(enableDrawing, enableDrawing);
 
 // Navigation stays outside the drawing surface, so menu clicks never create circles.
 const panel = document.querySelector('#info-panel');
