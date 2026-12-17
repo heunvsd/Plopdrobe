@@ -234,16 +234,12 @@ body.simulation-open :is(.site-header, .shop-bar) button { pointer-events: auto;
 .information-intro { display: grid; grid-template-columns: calc(100vw / 7) minmax(0, 1fr); padding: 0 9px; align-items: start; }
 .information-intro h1 { margin: 0 0 17px; }
 .instructions-intro { padding-top: 45px; margin-bottom: 225px; }
-.instruction-steps { list-style: none; margin: 0; padding: 0 9px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 45px 9px; align-items: start; }
+.instruction-steps { list-style: none; margin: 0 0 225px; padding: 0 9px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 45px 9px; align-items: start; }
 .instruction-steps h2 { margin: 0 0 6px; }
 .instruction-steps figure { margin: 0; }
 .instruction-steps figcaption { margin-top: 6px; }
 /* Keep the full landscape photos available while framing each detail at 4:5. */
 .step-image { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-.instruction-simulation { margin: 45px 9px 80px; max-width: 620px; }
-.instruction-simulation h2 { margin: 0 0 6px; font-weight: 700; }
-.instruction-simulation h2 a { text-decoration: underline; text-underline-offset: 3px; }
-.instruction-simulation #sound-toggle { margin-top: 24px; font-size: 11px; line-height: 17px; }
 .about-scene {
   position: relative;
   isolation: isolate;
@@ -333,8 +329,7 @@ body.simulation-open :is(.site-header, .shop-bar) button { pointer-events: auto;
   :root { --page-header: 97px; }
   .information-intro { grid-template-columns: 1fr; }
   .instructions-intro { padding-top: 30px; margin-bottom: 80px; }
-  .instruction-steps { grid-template-columns: 1fr; gap: 45px; }
-  .instruction-simulation { margin-bottom: 60px; }
+  .instruction-steps { grid-template-columns: 1fr; gap: 45px; margin-bottom: 120px; }
   .about-scene { min-height: max(490px, 68svh); }
   .about-scene::before { background: linear-gradient(rgb(0 0 0 / .68) 0%, rgb(0 0 0 / .59) 62%, rgb(0 0 0 / .32)); }
   .about-intro { padding: 28px 16px 130px; line-height: 18px; }
